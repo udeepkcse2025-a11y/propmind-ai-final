@@ -6,7 +6,24 @@
 
 ## Problem
 
-In multi-floor Indian apartment complexes, residents report maintenance issues in different languages (Tamil, Telugu, Hindi, Malayalam, English). Property owners handle each ticket in isolation—missing the fact that three flats on the same drainage stack are reporting the same underlying blockage. The result is delayed root-cause diagnosis, repeated repair costs, and frustrated tenants.
+> **Smart Property Management**
+>
+> *Build an intelligent platform for property owners and tenants to manage rentals, maintenance requests, payments, and property-related services.*
+
+Managing rental properties involves coordinating tenant communication, maintenance requests, and property-related services across multiple units and residents. In practice, these workflows are often fragmented:
+
+- **Scattered tenant communication:** Residents and owners may communicate across different channels and languages, leading to misunderstood reports, slow responses, and missing context.
+- **Unstructured maintenance requests:** Issues are frequently submitted without consistent categorization, clear descriptions, or visual evidence, making triage and prioritization time-consuming.
+- **Isolated ticket handling:** When maintenance requests are reviewed one by one, property owners can miss patterns—such as multiple apartments experiencing symptoms from the same underlying infrastructure fault—causing repeated repairs and higher costs.
+- **Opaque service coordination:** Without clear tracking for worker assignments, visit schedules, status updates, and resolution confirmation, both owners and tenants lack visibility into ongoing property-related services.
+
+While the broader Smart Property Management vision also spans rentals and payments (listed under **Planned** below), **PropMind AI** focuses first on solving the core communication and maintenance challenges through:
+
+- **Multilingual tenant complaints** that preserve each resident's original message while translating it for the owner's preferred language.
+- **AI-assisted complaint reporting** that turns uploaded photos into editable draft titles, descriptions, and categories.
+- **Cross-apartment recurring infrastructure issue detection** that groups related complaints with transparent evidence for owner verification.
+- **Maintenance assignment and tracking** covering worker details, visit schedules, and status updates through resolution.
+- **Owner and tenant communication** keeping both sides aligned from issue submission to resolution confirmation or reopening.
 
 ## Solution & Complaint Workflow
 
