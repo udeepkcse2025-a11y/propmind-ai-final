@@ -395,7 +395,7 @@ Additional QA reports:
 
 ## 17. Screenshots and Demo Video
 
-- **Demo Video:** *[Demo video URL — to be added]*
+- **Demo Video:** [**Watch PropMind AI Demo**](https://www.youtube.com/watch?v=ydlR3zHnruA) — <https://www.youtube.com/watch?v=ydlR3zHnruA>
 
 ### Screenshots
 
@@ -486,7 +486,21 @@ Additional QA reports:
 
 ## 22. Team / Credits
 
-- **Author / Maintainer:** *[Add your name, role, and team member names here]*
+### Team Members
+
+**Udeep — AI & Backend Developer**
+- FastAPI backend architecture and API development.
+- AI integration and multilingual complaint understanding.
+- Recurring infrastructure issue detection.
+- Database integration and backend testing.
+
+**Shivaganapathy — Frontend & Product Developer**
+- React and TypeScript frontend development.
+- Tenant and owner dashboards.
+- Complaint submission and maintenance workflows.
+- Responsive UI and frontend integration.
+
+### Project & Credits
 - **Repository:** https://github.com/udeepkcse2025-a11y/propmind-ai-final
 - **Core Open-Source Libraries:** FastAPI, SQLAlchemy, Alembic, Pydantic, React, Vite, Tailwind CSS, `lucide-react`, Pillow, `argon2-cffi`, `PyJWT`
 - **AI Provider (Optional):** Google Gemini API
@@ -495,4 +509,4 @@ Additional QA reports:
 
 ## 23. License
 
-*No `LICENSE` file is currently present in this repository.* Please add a license file (for example, MIT License) to clarify usage and contribution terms.
+This project is licensed under the **MIT License** — see the [LICENSE](LICENSE) file for details.
