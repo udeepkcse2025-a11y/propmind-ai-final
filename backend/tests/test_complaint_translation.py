@@ -286,3 +286,49 @@ async def test_gemini_translator_retries_once_on_malformed_json() -> None:
         assert mock_post.call_count == 2
         assert result.translated_title == "Bathroom drain blocked"
         assert result.target_language == "en"
+
+
+def test_stale_tamil_translation_refreshed_for_english_owner_on_view(
+    client: TestClient,
+    db_session: Session,
+) -> None:
+    """When an English owner views a complaint with a stale Tamil translation, refresh it to English."""
+    owner_headers = _register_owner(client, "tx.stale@propmind.com", "en")
+    c, tenant_headers = _setup_tenant_and_complaint(
+        client,
+        owner_headers,
+        tenant_email="tx.stale.t@propmind.com",
+        tenant_language="te",
+        title="బాత్రూమ్ డ్రైన్ జామ్",
+        description="A-101 లో బాత్రూమ్ డ్రైన్ మూసుకుపోయింది.",
+    )
+    row = db_session.execute(select(Complaint).where(Complaint.id == uuid.UUID(c["id"]))).scalar_one()
+    row.owner_language_code = "ta"
+    row.owner_language_title = "குளியலறை வடிகால் அடைப்பு"
+    row.owner_language_description = "A-101 வடிகால் அடைத்துள்ளது."
+    row.translation_status = ComplaintTranslationStatus.DONE
+    db_session.commit()
+
+    fake = _RecordingFakeTranslator(
+        ComplaintTranslationResult(
+            translated_title="Bathroom drain blocked",
+            translated_description="Bathroom drain is blocked in A-101.",
+            target_language="en",
+        )
+    )
+    app.dependency_overrides[get_complaint_translator_provider] = lambda: fake
+    try:
+        detail = client.get(f"/api/owner/complaints/{c['id']}", headers=owner_headers)
+        assert detail.status_code == 200, detail.text
+        body = detail.json()
+        assert body["owner_language_code"] == "en"
+        assert body["owner_language_title"] == "Bathroom drain blocked"
+        assert body["owner_language_description"] == "Bathroom drain is blocked in A-101."
+        assert body["translation_status"] == "DONE"
+        # Original Telugu complaint remains untouched for tenant
+        tenant_view = client.get(f"/api/complaints/{c['id']}", headers=tenant_headers).json()
+        assert tenant_view["title"] == "బాత్రూమ్ డ్రైన్ జామ్"
+        assert len(fake.calls) == 1
+        assert fake.calls[0]["target_language"] == "en"
+    finally:
+        app.dependency_overrides.pop(get_complaint_translator_provider, None)

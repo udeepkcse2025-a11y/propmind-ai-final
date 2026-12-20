@@ -122,6 +122,11 @@ async def translate_complaint_for_owner(
     """
     src_base = base_language_code(complaint.original_language or complaint.preferred_language)
     tgt_base = base_language_code(owner_language)
+    previous_lang = base_language_code(complaint.owner_language_code) if complaint.owner_language_code else None
+    if previous_lang is not None and previous_lang != tgt_base:
+        # Clear stale translation for a different owner language before re-translating
+        complaint.owner_language_title = None
+        complaint.owner_language_description = None
     complaint.owner_language_code = tgt_base
 
     if src_base == tgt_base:
@@ -414,13 +419,14 @@ def confirm_complaint_resolution(
     status_code=status.HTTP_200_OK,
     summary="List complaints for properties owned by the authenticated owner",
 )
-def list_owner_complaints(
+async def list_owner_complaints(
     property_id: uuid.UUID | None = Query(default=None),
     category: ComplaintCategory | None = Query(default=None),
     priority: ComplaintPriority | None = Query(default=None),
     status_filter: ComplaintStatus | None = Query(default=None, alias="status"),
     current_owner: User = Depends(require_owner),
     db: Session = Depends(get_db),
+    translator: ComplaintTranslatorProvider = Depends(get_complaint_translator_provider),
 ) -> list[OwnerComplaintResponse]:
     """Return complaints strictly scoped to properties owned by the authenticated owner."""
     if property_id is not None:
@@ -452,7 +458,17 @@ def list_owner_complaints(
         stmt = stmt.where(Complaint.status == status_filter)
 
     stmt = stmt.order_by(Complaint.created_at.desc())
-    complaints = db.execute(stmt).scalars().unique().all()
+    complaints = list(db.execute(stmt).scalars().unique().all())
+    owner_base = base_language_code(current_owner.preferred_language)
+    for item in complaints:
+        stored_base = base_language_code(item.owner_language_code) if item.owner_language_code else None
+        if stored_base is not None and stored_base != owner_base:
+            await translate_complaint_for_owner(
+                db=db,
+                complaint=item,
+                owner_language=current_owner.preferred_language,
+                translator=translator,
+            )
     return [_serialize_owner_complaint(item) for item in complaints]
 
 
@@ -462,10 +478,11 @@ def list_owner_complaints(
     status_code=status.HTTP_200_OK,
     summary="Retrieve a complaint belonging to one of the authenticated owner's properties",
 )
-def get_owner_complaint(
+async def get_owner_complaint(
     complaint_id: uuid.UUID,
     current_owner: User = Depends(require_owner),
     db: Session = Depends(get_db),
+    translator: ComplaintTranslatorProvider = Depends(get_complaint_translator_provider),
 ) -> OwnerComplaintResponse:
     """Return a complaint only if it belongs to one of the owner's properties."""
     complaint = db.execute(
@@ -482,6 +499,16 @@ def get_owner_complaint(
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Complaint not found.",
+        )
+
+    owner_base = base_language_code(current_owner.preferred_language)
+    stored_base = base_language_code(complaint.owner_language_code) if complaint.owner_language_code else None
+    if stored_base is not None and stored_base != owner_base:
+        await translate_complaint_for_owner(
+            db=db,
+            complaint=complaint,
+            owner_language=current_owner.preferred_language,
+            translator=translator,
         )
     return _serialize_owner_complaint(complaint)
 

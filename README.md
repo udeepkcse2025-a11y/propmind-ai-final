@@ -139,9 +139,9 @@ The seed script creates **Green Residency** (Chennai) with Tower A & Tower B (32
 
 | Role | Email | Password | Language | Notes |
 | :--- | :--- | :--- | :--- | :--- |
-| **Owner** | `demo.owner@propmind.test` | `DemoOwner123` | Tamil (`ta`) | Owns Green Residency |
-| **Tenant (A-401)** | `tenant.a401@propmind.test` | `DemoTenant123` | Telugu (`te`) | No complaints yet — submit a bathroom drainage complaint live to watch the cluster grow from 3 to 4 |
-| **Other Tenants** | `tenant.a101@propmind.test` … `tenant.b404@propmind.test` | `DemoTenant123` | Mixed (`te`, `hi`, `ml`, `ta`, `en`) | Includes `A-102` electrical & `B-203` balcony drain negative cases |
+| **Owner** | `demo.owner@propmind.com` | `DemoOwner123` | English (`en`) | Owns Green Residency |
+| **Tenant (A-401)** | `tenant.a401@propmind.com` | `DemoTenant123` | Telugu (`te`) | No complaints yet — submit a bathroom drainage complaint live to watch the cluster grow from 3 to 4 |
+| **Other Tenants** | `tenant.a101@propmind.com` … `tenant.b404@propmind.com` | `DemoTenant123` | Mixed (`te`, `hi`, `ml`, `ta`, `en`) | Includes `A-102` electrical & `B-203` balcony drain negative cases |
 
 ---
 

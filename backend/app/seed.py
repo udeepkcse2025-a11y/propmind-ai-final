@@ -3,7 +3,7 @@
 Usage (from backend/):
     python -m app.seed
 
-Deletes ONLY previous demo data belonging to `demo.owner@propmind.test` (and the
+Deletes ONLY previous demo data belonging to `demo.owner@propmind.com` (and the
 demo tenant accounts created by this script) before recreating valid rows using
 the real Argon2id password helper and all PostgreSQL constraints.
 """
@@ -41,7 +41,7 @@ from app.security import hash_password
 from app.services.complaint_normalizer import DisabledComplaintNormalizerProvider
 from app.services.issue_detection import run_recurring_issue_detection
 
-DEMO_OWNER_EMAIL = "demo.owner@propmind.test"
+DEMO_OWNER_EMAIL = "demo.owner@propmind.com"
 DEMO_OWNER_PASSWORD = "DemoOwner123"
 DEMO_TENANT_PASSWORD = "DemoTenant123"
 DEMO_PROPERTY_NAME = "Green Residency"
@@ -49,21 +49,21 @@ DEMO_PROPERTY_NAME = "Green Residency"
 # (unit_number, full_name, email, phone, preferred_language)
 _TENANT_SPECS: list[tuple[str, str, str, str, str]] = [
     # Tower A — 10 active tenants (including tenant.a401 with NO complaints for live demo)
-    ("A-101", "Lakshmi Narayanan", "tenant.a101@propmind.test", "+919000100101", "te"),
-    ("A-102", "Arjun Nair", "tenant.a102@propmind.test", "+919000100102", "ml"),
-    ("A-103", "Priya Subramanian", "tenant.a103@propmind.test", "+919000100103", "ta"),
-    ("A-201", "Rohit Sharma", "tenant.a201@propmind.test", "+919000100201", "hi"),
-    ("A-202", "Meera Krishnan", "tenant.a202@propmind.test", "+919000100202", "en"),
-    ("A-301", "Karthik Raman", "tenant.a301@propmind.test", "+919000100301", "en"),
-    ("A-302", "Ananya Reddy", "tenant.a302@propmind.test", "+919000100302", "te"),
-    ("A-303", "Deepak Verma", "tenant.a303@propmind.test", "+919000100303", "hi"),
-    ("A-401", "Kavya Rao", "tenant.a401@propmind.test", "+919000100401", "te"),
-    ("A-402", "Suresh Menon", "tenant.a402@propmind.test", "+919000100402", "ml"),
+    ("A-101", "Lakshmi Narayanan", "tenant.a101@propmind.com", "+919000100101", "te"),
+    ("A-102", "Arjun Nair", "tenant.a102@propmind.com", "+919000100102", "ml"),
+    ("A-103", "Priya Subramanian", "tenant.a103@propmind.com", "+919000100103", "ta"),
+    ("A-201", "Rohit Sharma", "tenant.a201@propmind.com", "+919000100201", "hi"),
+    ("A-202", "Meera Krishnan", "tenant.a202@propmind.com", "+919000100202", "en"),
+    ("A-301", "Karthik Raman", "tenant.a301@propmind.com", "+919000100301", "en"),
+    ("A-302", "Ananya Reddy", "tenant.a302@propmind.com", "+919000100302", "te"),
+    ("A-303", "Deepak Verma", "tenant.a303@propmind.com", "+919000100303", "hi"),
+    ("A-401", "Kavya Rao", "tenant.a401@propmind.com", "+919000100401", "te"),
+    ("A-402", "Suresh Menon", "tenant.a402@propmind.com", "+919000100402", "ml"),
     # Tower B — 4 active tenants
-    ("B-101", "Divya Iyer", "tenant.b101@propmind.test", "+919000200101", "ta"),
-    ("B-203", "Vikram Patel", "tenant.b203@propmind.test", "+919000200203", "en"),
-    ("B-302", "Neha Gupta", "tenant.b302@propmind.test", "+919000200302", "hi"),
-    ("B-404", "Sanjay Kumar", "tenant.b404@propmind.test", "+919000200404", "te"),
+    ("B-101", "Divya Iyer", "tenant.b101@propmind.com", "+919000200101", "ta"),
+    ("B-203", "Vikram Patel", "tenant.b203@propmind.com", "+919000200203", "en"),
+    ("B-302", "Neha Gupta", "tenant.b302@propmind.com", "+919000200302", "hi"),
+    ("B-404", "Sanjay Kumar", "tenant.b404@propmind.com", "+919000200404", "te"),
 ]
 
 
@@ -92,14 +92,14 @@ def seed_demo_data(db: Session) -> dict[str, object]:
     _cleanup_existing_demo_data(db)
     now = datetime.now(UTC)
 
-    # 1. Demo owner (Tamil preferred language)
+    # 1. Demo owner (English preferred language)
     owner = User(
         full_name="Rajeshwaran Sundaram",
         email=DEMO_OWNER_EMAIL,
         phone_number="+919000000001",
         hashed_password=hash_password(DEMO_OWNER_PASSWORD),
         role=UserRole.OWNER,
-        preferred_language="ta",
+        preferred_language="en",
         is_active=True,
     )
     db.add(owner)
@@ -245,10 +245,14 @@ def seed_demo_data(db: Session) -> dict[str, object]:
             normalized_description=norm_desc,
             normalized_symptoms=norm_symptoms,
             normalization_status=ComplaintNormalizationStatus.NORMALIZED,
-            owner_language_title=ta_title,
-            owner_language_description=ta_desc,
-            owner_language_code="ta",
-            translation_status=ComplaintTranslationStatus.DONE,
+            owner_language_title=norm_title if lang != "en" else None,
+            owner_language_description=norm_desc if lang != "en" else None,
+            owner_language_code="en",
+            translation_status=(
+                ComplaintTranslationStatus.DONE
+                if lang != "en"
+                else ComplaintTranslationStatus.SKIPPED
+            ),
             is_demo_data=True,
             created_at=ts,
             updated_at=ts,
@@ -527,11 +531,11 @@ def main() -> None:
     print(f"Clusters created: {result['clusters_created']} — {result['cluster_title']} ({result['cluster_linked_complaints']} linked complaints)")
     print()
     print("Logins:")
-    print(f"  Owner  : {result['owner_email']} / {result['owner_password']} (Tamil)")
-    print(f"  Tenants: tenant.a101@propmind.test .. tenant.b404@propmind.test / {result['tenant_password']}")
+    print(f"  Owner  : {result['owner_email']} / {result['owner_password']} (English)")
+    print(f"  Tenants: tenant.a101@propmind.com .. tenant.b404@propmind.com / {result['tenant_password']}")
     print()
     print("Live demo step:")
-    print("  Log in as tenant.a401@propmind.test (Telugu), submit a bathroom drainage complaint, and watch the Tower A Drainage Stack 1 cluster grow from 3 to 4.")
+    print("  Log in as tenant.a401@propmind.com (Telugu), submit a bathroom drainage complaint, and watch the Tower A Drainage Stack 1 cluster grow from 3 to 4.")
 
 
 if __name__ == "__main__":

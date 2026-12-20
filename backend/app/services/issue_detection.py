@@ -252,6 +252,8 @@ def _categories_compatible(
         return False
     if category == canonical:
         return True
+    if issue_family == "seepage" and category == ComplaintCategory.STRUCTURAL:
+        return True
     return category in _WATER_CATEGORIES and canonical in _WATER_CATEGORIES
 
 

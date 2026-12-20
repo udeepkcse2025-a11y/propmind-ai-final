@@ -20,6 +20,9 @@ import type {
   UserRole,
 } from '../types/auth.ts'
 
+export const ACTIVE_SESSION_ERROR_MESSAGE =
+  'Please sign out of your current account before signing in with another account.'
+
 export function getHomeRouteForRole(role: UserRole): string {
   return role === 'OWNER' ? '/owner/home' : '/tenant/home'
 }
@@ -111,10 +114,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const login = useCallback(
     async (payload: LoginPayload): Promise<User> => {
+      if (getStoredToken() || (user && token)) {
+        throw new Error(ACTIVE_SESSION_ERROR_MESSAGE)
+      }
       const response = await authApi.login(payload)
       return loginWithToken(response.access_token)
     },
-    [loginWithToken],
+    [loginWithToken, token, user],
   )
 
   const registerOwner = useCallback(

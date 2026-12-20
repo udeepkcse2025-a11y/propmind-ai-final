@@ -2,15 +2,21 @@ import { useState } from 'react'
 import type { FormEvent } from 'react'
 import {
   AlertCircle,
+  ArrowRight,
   CheckCircle2,
   Eye,
   EyeOff,
   Loader2,
   LogIn,
+  LogOut,
 } from 'lucide-react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import AuthLayout from '../components/auth/AuthLayout.tsx'
-import { getHomeRouteForRole, useAuth } from '../context/AuthContext.tsx'
+import {
+  ACTIVE_SESSION_ERROR_MESSAGE,
+  getHomeRouteForRole,
+  useAuth,
+} from '../context/AuthContext.tsx'
 import { ApiError } from '../lib/api.ts'
 import { normalizeIndianPhoneClient } from '../types/invitation.ts'
 
@@ -23,7 +29,7 @@ interface LoginLocationState {
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 export default function LoginPage() {
-  const { login } = useAuth()
+  const { login, logout, user, isAuthenticated, isLoading } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
   const [searchParams] = useSearchParams()
@@ -112,12 +118,69 @@ export default function LoginPage() {
         if (error.fieldErrors) {
           setFieldErrors(error.fieldErrors)
         }
+      } else if (error instanceof Error && error.message === ACTIVE_SESSION_ERROR_MESSAGE) {
+        setErrorMessage(ACTIVE_SESSION_ERROR_MESSAGE)
       } else {
         setErrorMessage('Unable to sign in right now. Please try again.')
       }
     } finally {
       setIsSubmitting(false)
     }
+  }
+
+  if (!isLoading && isAuthenticated && user) {
+    const currentHome = getHomeRouteForRole(user.role)
+    return (
+      <AuthLayout
+        badge="Active Session"
+        title="Already signed in"
+        subtitle={`You are currently signed in as ${user.full_name} (${user.role}).`}
+        backTo={currentHome}
+        backLabel="Back to dashboard"
+      >
+        <div className="space-y-5 rounded-2xl border border-slate-200/90 bg-white p-6 shadow-sm sm:p-8">
+          <div
+            role="alert"
+            className="flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50 p-3.5 text-sm text-amber-900"
+          >
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+            <span>{ACTIVE_SESSION_ERROR_MESSAGE}</span>
+          </div>
+
+          <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 text-sm">
+            <p className="font-semibold text-navy-900">{user.full_name}</p>
+            <p className="mt-0.5 text-xs text-slate-600">
+              {user.email || user.phone_number || 'Active account'} · Role:{' '}
+              <span className="font-semibold text-navy-900">{user.role}</span>
+            </p>
+          </div>
+
+          <div className="flex flex-col gap-2.5 sm:flex-row">
+            <button
+              type="button"
+              onClick={() => navigate(currentHome, { replace: true })}
+              className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-navy-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-navy-800"
+            >
+              Go to Dashboard
+              <ArrowRight className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                logout()
+                setErrorMessage(null)
+                setFieldErrors({})
+                setPassword('')
+              }}
+              className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-sm font-semibold text-red-700 hover:bg-red-100"
+            >
+              <LogOut className="h-4 w-4" />
+              Sign Out
+            </button>
+          </div>
+        </div>
+      </AuthLayout>
+    )
   }
 
   return (

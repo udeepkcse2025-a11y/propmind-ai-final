@@ -31,7 +31,7 @@ import {
 import type { Property } from '../../types/property.ts'
 
 export default function OwnerComplaintsPage() {
-  const { token } = useAuth()
+  const { token, user } = useAuth()
   const handleApiError = useOwnerApiError()
 
   const [complaints, setComplaints] = useState<OwnerComplaint[]>([])
@@ -289,20 +289,28 @@ export default function OwnerComplaintsPage() {
                     className="transition-colors hover:bg-slate-50/70"
                   >
                     <td className="px-6 py-4">
-                      {complaint.translation_status === 'DONE' && complaint.owner_language_title ? (
-                        <div>
+                      {(() => {
+                        const ownerLang = (user?.preferred_language || 'en').toLowerCase().split('-')[0]
+                        const txLang = (complaint.owner_language_code || '').toLowerCase().split('-')[0]
+                        const showTx =
+                          complaint.translation_status === 'DONE' &&
+                          Boolean(complaint.owner_language_title) &&
+                          (!txLang || txLang === ownerLang)
+                        return showTx ? (
+                          <div>
+                            <p className="font-semibold text-navy-900">
+                              {complaint.owner_language_title}
+                            </p>
+                            <p className="mt-0.5 text-xs text-slate-400">
+                              {complaint.title}
+                            </p>
+                          </div>
+                        ) : (
                           <p className="font-semibold text-navy-900">
-                            {complaint.owner_language_title}
-                          </p>
-                          <p className="mt-0.5 text-xs text-slate-400">
                             {complaint.title}
                           </p>
-                        </div>
-                      ) : (
-                        <p className="font-semibold text-navy-900">
-                          {complaint.title}
-                        </p>
-                      )}
+                        )
+                      })()}
                     </td>
                     <td className="px-6 py-4">
                       <p className="font-medium text-navy-900">
